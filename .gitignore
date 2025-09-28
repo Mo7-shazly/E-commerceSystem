@@ -1,0 +1,17 @@
+.vs
+myShop_Web/appsettings.json
+# Local env and secrets
+.env
+.env.*
+*.secret.*
+secrets.json
+
+# .NET build outputs
+**/bin/
+**/obj/
+
+# User-specific
+*.user
+*.swp
+*.suo
+.DS_Store

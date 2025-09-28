@@ -1,0 +1,59 @@
+﻿@model IEnumerable<ApplicationUser>
+@{
+    ViewBag.CardTitle = "Index";
+    ViewBag.PageTitle = "User Management";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div>
+    <a href="\Identity\Account\Register" class="btn btn-primary">Create New User</a>
+</div>
+
+<div class="container mt-4">
+    <h1 class="mb-4">Categories</h1>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone Number</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Email</td>
+                        <td>@item.PhoneNumber</td>
+                        <td>
+                            @if (item.LockoutEnd == null || item.LockoutEnd <DateTime.Now)
+                            {
+                                <a asp-route-id="@item.Id" class="btn btn-success" asp-action="LockUnLock">
+                                <i class="fas fa-lock-open"></i>
+                            </a>
+                            }else{
+                                <a asp-route-id="@item.Id" class="btn btn-danger" asp-action="LockUnLock">
+                                <i class="fas fa-lock"></i></a>
+                            }
+                            
+                            <a href="@Url.Action("Delete", "Category", new { id = item.Id })" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">No categories available.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+

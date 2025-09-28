@@ -1,0 +1,27 @@
+﻿@model Category
+@{
+    ViewBag.CardTitle = "Index";
+    ViewBag.PageTitle = "Category";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<form asp-action="Edit" method="post">
+    <div>
+        <input type="hidden" asp-for="Id" />
+    </div>
+    <div class="form-group">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mt-2">
+        <button type="submit" class="btn btn-info">Edit</button>
+        <a asp-action="Index" asp-controller="Category">Back To Categories</a>
+    </div>
+</form>
+

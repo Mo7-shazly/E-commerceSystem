@@ -1,0 +1,68 @@
+﻿@model MyShop_Entities.ViewModels.ShoppingCartVM
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Shopping Cart</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+	<main class="page">
+		<section class="shopping-cart bg-light py-3">
+			<div class="container">
+				<div class="d-flex justify-content-between align-items-center bg-dark text-white rounded px-3 py-2 mb-3">
+					<h5 class="mb-0">Shopping Cart</h5>
+					<a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-outline-light btn-sm">Continue Shopping</a>
+				</div>
+
+				<div class="content">
+					<div class="row g-3">
+						<div class="col-12 col-lg-12">
+							<div class="items">
+								@foreach (var item in Model.CartsList)
+								{
+									<div class="product border rounded px-3 py-3 mb-3 bg-white">
+										<div class="row align-items-center">
+											<div class="col-3 col-md-2">
+												<img class="img-fluid rounded" src="/@item.Product.Image" alt="@item.Product.Name">
+											</div>
+											<div class="col-9 col-md-6">
+												<h5 class="mb-1">@item.Product.Name</h5>
+												<small class="text-muted d-block">@item.Product.Category?.Name</small>
+												<small class="text-muted">@item.Product.Description</small>
+											</div>
+											<div class="col-6 col-md-2 text-md-end mt-3 mt-md-0">
+												<div class="fs-5 fw-semibold">$@item.Product.Price.ToString("N2") <span class="text-muted fs-6">× @item.Count</span></div>
+											</div>
+											<div class="col-6 col-md-2 d-flex justify-content-md-end mt-3 mt-md-0">
+												<div class="btn-group" role="group" aria-label="Quantity">
+													<a class="btn btn-dark" asp-action="Plus" asp-route-cartId="@item.Id"><i class="bi bi-plus"></i></a>
+													<a class="btn btn-dark" asp-action="Minus" asp-route-cartId="@item.Id"><i class="bi bi-dash"></i></a>
+												</div>
+												<a asp-action="Remove" asp-route-cartId="@item.Id" class="btn btn-danger ms-2"><i class="bi bi-trash"></i></a>
+											</div>
+										</div>
+									</div>
+								}
+							</div>
+						</div>
+
+						<div class="col-12">
+							<div class="d-flex justify-content-end align-items-center bg-white border rounded px-3 py-3">
+								<div class="me-3">
+									<span class="text-muted me-2">Total (USD)</span>
+									<span class="fw-bold">$@Model.TotalCarts.ToString("N2")</span>
+								</div>
+								<a asp-action="Summary" class="btn btn-primary px-5">Summary</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

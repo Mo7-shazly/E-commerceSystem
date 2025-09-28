@@ -1,0 +1,230 @@
+﻿@model OrderVM
+@using MyShop_Utilities;
+@{
+    ViewBag.CardTitle = "Details";
+    ViewBag.PageTitle = "Order Management";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
+}
+<form method="post">
+    @Html.AntiForgeryToken()
+    <div class="container">
+        <div class="container rounded p-2">
+            <div class="row">
+                <!-- PickUp Details -->
+                <input hidden asp-for="OrderHeader.Id" />
+                <div class="col-12 col-lg-6 p-4">
+                    <div class="row">
+                        <h4 class="d-flex justify-content-between align-items-center mb-3">
+                            <span>PickUp Details</span>
+                        </h4>
+                    </div>
+
+                    <!-- Name -->
+                    <div class="row my-1">
+                        <div class="col-3">Name</div>
+                        <div class="col-9">
+                            <input asp-for="@Model.OrderHeader.Name" type="text" class="form-control" />
+                            <span asp-validation-for="OrderHeader.Name" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="row my-1">
+                        <div class="col-3">Phone</div>
+                        <div class="col-9">
+                            <input asp-for="@Model.OrderHeader.Phone" type="text" class="form-control" />
+                            <span asp-validation-for="OrderHeader.Phone" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="row my-1">
+                        <div class="col-3">Address</div>
+                        <div class="col-9">
+                            <input asp-for="OrderHeader.Address" type="text" class="form-control" />
+                            <span asp-validation-for="OrderHeader.Address" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- City -->
+                    <div class="row my-1">
+                        <div class="col-3">City</div>
+                        <div class="col-9">
+                            <input asp-for="OrderHeader.City" type="text" class="form-control" />
+                            <span asp-validation-for="OrderHeader.City" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="row my-1">
+                        <div class="col-3">Email</div>
+                        <div class="col-9">
+                            <input asp-for="OrderHeader.ApplicationUser.Email" readonly type="email" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Order Date -->
+                    <div class="row my-1">
+                        <div class="col-3">Order Date</div>
+                        <div class="col-9">
+                            <input value="@Model.OrderHeader?.OrderDate.ToShortDateString()" readonly type="text" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Carrier -->
+                    <div class="row my-1">
+                        <div class="col-3">Carrier</div>
+                        <div class="col-9">
+                            <input id="carrier" asp-for="OrderHeader.Carrier" type="text" class="form-control" />
+                            <span class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Tracking Number -->
+                    <div class="row my-1">
+                        <div class="col-3">Tracking Number</div>
+                        <div class="col-9">
+                            <input id="tracking" asp-for="OrderHeader.TrackingNumber" type="text" class="form-control" />
+                            <span class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Date -->
+                    <div class="row my-1">
+                        <div class="col-3">Shipping Date</div>
+                        <div class="col-9">
+                            <input value="@Model.OrderHeader?.ShippingDate.ToShortDateString()" type="text" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Session ID -->
+                    <div class="row my-1">
+                        <div class="col-3">Session ID</div>
+                        <div class="col-9">
+                            <input asp-for="OrderHeader.SessionId" readonly type="text" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Payment Intent ID -->
+                    <div class="row my-1">
+                        <div class="col-3">Payment Intent ID</div>
+                        <div class="col-9">
+                            <input asp-for="OrderHeader.PaymentIntentId" readonly type="text" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Payment Date -->
+                    <div class="row my-1">
+                        <div class="col-3">Payment Date</div>
+                        <div class="col-9">
+                            <input value="@Model.OrderHeader?.PaymentDate.ToShortDateString()" type="text" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Payment Status -->
+                    <div class="row my-1">
+                        <div class="col-3">Payment Status</div>
+                        <div class="col-9">
+                            <input asp-for="OrderHeader.PaymentStatus" type="text" class="form-control" />
+                            <span class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Update Button -->
+                    <div class="row my-3">
+                        <div class="col-12">
+                            <button type="submit" asp-action="UpdateOrderDetails" class="btn btn-primary w-100">
+                                Update Pickup Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="col-12 col-lg-6 p-4">
+                    <div class="row">
+                        <h4 class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Order Summary</span>
+                        </h4>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-body text-center border">
+                            <button type="button" class="btn btn-outline-primary w-100">
+                                Order Status - @Model.OrderHeader.OrderStatus
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            @foreach (var item in Model.OrderDetails)
+                            {
+                                <div class="row mb-2">
+                                    <div class="col-6">
+                                        <span class="font-weight-bold">@item.Product.Name</span><br />
+                                        <small>Price : $@item.Price</small><br />
+                                        <small>Quantity : @item.Count</small>
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <span class="font-weight-bold">Total: @((item.Price* item.Count).ToString("c"))</span>
+                                    </div>
+                                </div>
+                            }
+                            
+                            <div class="row border-top mt-3 pt-2">
+                                <div class="col-6 font-weight-bold">TOTAL</div>
+                                <div class="col-6 font-weight-bold text-right">@Model.OrderHeader.TotalPrice.ToString("c")</div>
+                            </div>
+                        </div>
+                    </div>
+                    @if (Model.OrderHeader.OrderStatus == SD.Approved)
+                        {
+                              <input value="Start Process" asp-action="StartProcess" type="submit" class="btn btn-primary" />
+                        }
+                    @if (Model.OrderHeader.OrderStatus == SD.Proccessing)
+                    {
+                        <input value="Start Shipping" asp-action="StartShipping" onclick="return CheckData()" type="submit" class="btn btn-success" />
+                    }
+                    @if (Model.OrderHeader.OrderStatus != SD.Cancelled && Model.OrderHeader.OrderStatus != SD.Refund)
+                    {
+                        <input value="Cancel Order" asp-action="CancelOrder" type="submit" class="btn btn-danger" />
+                    }
+                   
+
+                </div> <!-- End Order Summary -->
+
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+    function CheckData() {
+        if (document.getElementById('carrier').value.trim() === '') {
+            Swal.fire({
+                title: 'There is an error',
+                text: 'Please Enter Carrier',
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+        if (document.getElementById('tracking').value.trim() === '') {
+            Swal.fire({
+                title: 'There is an error',
+                text: 'Please Enter Tracking Number',
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+        return true;
+    }
+</script>
+}

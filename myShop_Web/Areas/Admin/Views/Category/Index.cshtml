@@ -1,0 +1,50 @@
+﻿@model IEnumerable<Category>
+@{
+    ViewBag.CardTitle = "Index";
+    ViewBag.PageTitle = "Category";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div>
+    <a href="@Url.Action("Create", "Category")" class="btn btn-primary">Create New Category</a>
+</div>
+
+<div class="container mt-4">
+    <h1 class="mb-4">Categories</h1>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Created Time</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                foreach (var category in Model)
+                {
+                    <tr>
+                        <td>@category.Name</td>
+                        <td>@category.Description</td>
+                        <td>@category.CreatedTime.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <a href="@Url.Action("Edit", "Category", new { id = category.Id })" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="@Url.Action("Delete", "Category", new { id = category.Id })" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">No categories available.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+

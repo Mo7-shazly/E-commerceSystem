@@ -1,0 +1,25 @@
+﻿@model IEnumerable<Product>
+
+@{
+    ViewBag.CardTitle = "All Products";
+    ViewBag.PageTitle = "View Products";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<a asp-action="Create" class="btn btn-info">Create</a>
+
+<table id="mytable" class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+</table>
+
+@section Scripts{
+    <script src="~/js/products.js"></script>
+}

@@ -1,0 +1,69 @@
+﻿@model ProductVM
+@{
+    ViewBag.CardTitle = "Edit Product";
+    ViewBag.PageTitle = "Product Management";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="row g-4 align-items-start">
+    <div class="col-md-8">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="Product.Id" />
+            <input type="hidden" asp-for="Product.Image" />
+            <div class="mb-3">
+                <label asp-for="Product.Name" class="form-label"></label>
+                <input asp-for="Product.Name" class="form-control" />
+                <span asp-validation-for="Product.Name" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Product.Description" class="form-label"></label>
+                <input asp-for="Product.Description" class="form-control" />
+                <span asp-validation-for="Product.Description" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Product.Price" class="form-label"></label>
+                <input asp-for="Product.Price" class="form-control" />
+                <span asp-validation-for="Product.Price" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Product.Image" class="form-label"></label>
+                <input type="file" name="file" id="imgfile" onchange="fillimage(this)" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Product.CategoryId" class="form-label"></label>
+                <select asp-for="Product.CategoryId" asp-items="Model.CategoryList" class="form-select">
+                    <option disabled selected>--Select Category--</option>
+                </select>
+                <span asp-validation-for="Product.CategoryId" class="text-danger"></span>
+            </div>
+            <div class="d-flex gap-3 mt-3">
+                <button type="submit" class="btn btn-success">Save</button>
+                <a class="btn btn-link" asp-action="Index" asp-controller="Category">Back To Categories</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <div id="previewContainer" style="display:@(string.IsNullOrEmpty(Model.Product.Image) ? "none" : "block");">
+            <img id="preview" src="/@Model.Product.Image" class="img-fluid rounded border mt-2" style="max-width: 100%; height: auto;" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var fillimage = function (input) {
+            var container = document.getElementById('previewContainer');
+            var preview = document.getElementById('preview');
+            if (!input || !input.files || input.files.length === 0) {
+                if (preview) preview.src = '';
+                if (container) container.style.display = 'none';
+                return;
+            }
+            var url = URL.createObjectURL(input.files[0]);
+            if (preview) {
+                preview.src = url;
+            }
+            if (container) container.style.display = 'block';
+        }
+    </script>
+}

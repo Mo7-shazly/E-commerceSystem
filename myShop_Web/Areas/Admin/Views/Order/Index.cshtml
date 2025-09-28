@@ -1,0 +1,25 @@
+﻿@model IEnumerable<Product>
+
+@{
+    ViewBag.CardTitle = "Order Management";
+    ViewBag.PageTitle = "View Orders";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<table id="mytable" class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>PhoneNumber</th>
+            <th>Email</th>
+            <th>OrderStatus</th>
+            <th>Total</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+</table>
+
+@section Scripts {
+    <script src="~/js/orders.js"></script>
+}
