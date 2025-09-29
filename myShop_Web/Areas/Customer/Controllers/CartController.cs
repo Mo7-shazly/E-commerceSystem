@@ -1,11 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using MyShop_Entities.Models;
 using MyShop_Entities.Repositories;
 using MyShop_Entities.ViewModels;
 using MyShop_Utilities;
-using Stripe.Checkout;
 using System.Security.Claims;
 
 namespace myShop_Web.Areas.Customer.Controllers
@@ -75,7 +74,6 @@ namespace myShop_Web.Areas.Customer.Controllers
             }
 
             shoppingCartVM.OrderHeader.OrderStatus = SD.Pending;
-            shoppingCartVM.OrderHeader.PaymentStatus = SD.Pending;
             shoppingCartVM.OrderHeader.OrderDate = DateTime.Now;
             shoppingCartVM.OrderHeader.ApplicationUserId = claim.Value;
             
@@ -86,7 +84,7 @@ namespace myShop_Web.Areas.Customer.Controllers
                 totalPrice += (cart.Product.Price * cart.Count);
             }
             shoppingCartVM.TotalCarts = totalPrice;
-            shoppingCartVM.OrderHeader.TotalPrice = totalPrice; // This line was missing!
+            shoppingCartVM.OrderHeader.TotalPrice = totalPrice;
             
             _unitOfWork.OrderHeader.Add(shoppingCartVM.OrderHeader);
             _unitOfWork.Complete();
@@ -95,7 +93,7 @@ namespace myShop_Web.Areas.Customer.Controllers
             {
                 OrderDetail orderDetail = new OrderDetail()
                 {
-                    OrderHeaderId = shoppingCartVM.OrderHeader.Id, // Use OrderHeaderId
+                    OrderHeaderId = shoppingCartVM.OrderHeader.Id,
                     ProductId = item.ProductId,
                     Price = item.Product.Price,
                     Count = item.Count
@@ -104,77 +102,25 @@ namespace myShop_Web.Areas.Customer.Controllers
                 _unitOfWork.Complete();
             }
 
-            // Build domain dynamically to match the current environment/port (IIS Express/Kestrel)
-            var domain = $"{Request.Scheme}://{Request.Host.Value}/";
-            var options = new Stripe.Checkout.SessionCreateOptions
-            {
-                PaymentMethodTypes = new List<string> { "card" },
-                LineItems = shoppingCartVM.CartsList.Select(item => new Stripe.Checkout.SessionLineItemOptions
-                {
-                    PriceData = new Stripe.Checkout.SessionLineItemPriceDataOptions
-                    {
-                        UnitAmount = (long)(item.Product.Price * 100), // السعر بـ cents
-                        Currency = "usd",
-                        ProductData = new Stripe.Checkout.SessionLineItemPriceDataProductDataOptions
-                        {
-                            Name = item.Product.Name
-                        },
-                    },
-                    Quantity = item.Count
-                }).ToList(),
-                Mode = "payment",
-                SuccessUrl = domain + $"Customer/Cart/OrderConfirmation?id={shoppingCartVM.OrderHeader.Id}",
-                CancelUrl = domain + "Customer/Cart/Index",
-            };
-            var service = new SessionService();
-            Session session = service.Create(options);
-
-            // Save session info to OrderHeader
-            shoppingCartVM.OrderHeader.SessionId = session.Id;
-            _unitOfWork.OrderHeader.Update(shoppingCartVM.OrderHeader);
+            // Clear shopping cart after order is placed
+            List<ShoppingCart> shoppingCarts = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserId == claim.Value).ToList();
+            _unitOfWork.ShoppingCart.RemoveRange(shoppingCarts);
             _unitOfWork.Complete();
-
-            Response.Headers.Append("Location", session.Url);
-            return new StatusCodeResult(303);
+            
+            // Update session cart quantity
+            SetCartSessionTotalQuantity(claim.Value);
+            
+            // Redirect to order confirmation page
+            return RedirectToAction(nameof(OrderConfirmation), new { id = shoppingCartVM.OrderHeader.Id });
         }
         public IActionResult OrderConfirmation(int id)
         {
             OrderHeader orderHeader = _unitOfWork.OrderHeader.GetFirstOrDefault(u => u.Id == id, include: "ApplicationUser");
-            if (orderHeader == null || string.IsNullOrEmpty(orderHeader.SessionId))
+            if (orderHeader == null)
             {
                 return RedirectToAction("Index", "Home");
             }
 
-            var service = new SessionService();
-            Session session;
-            try
-            {
-                session = service.Get(orderHeader.SessionId);
-            }
-            catch (Exception)
-            {
-                // إذا حدث خطأ أثناء جلب الـ Session من Stripe
-                return RedirectToAction("Index", "Home");
-            }
-
-            // تحقق من حالة الدفع
-            if (session.PaymentStatus?.ToLower() == "paid")
-            {
-                orderHeader.PaymentStatus = SD.Approved; // استخدم قيمة نصية مباشرة
-                orderHeader.OrderStatus = SD.Approved;
-                orderHeader.PaymentIntentId = session.PaymentIntentId;
-
-                _unitOfWork.OrderHeader.Update(orderHeader);
-                _unitOfWork.Complete();
-            }
-            // حول ApplicationUserId إلى string للمقارنة
-            List<ShoppingCart> shoppingCarts = _unitOfWork.ShoppingCart.GetAll(u => u.ApplicationUserId == orderHeader.ApplicationUserId).ToList();
-            _unitOfWork.ShoppingCart.RemoveRange(shoppingCarts);
-            _unitOfWork.Complete();
-            if (!string.IsNullOrEmpty(orderHeader.ApplicationUserId))
-            {
-                SetCartSessionTotalQuantity(orderHeader.ApplicationUserId);
-            }
             return View(id);
         }
         [Authorize]

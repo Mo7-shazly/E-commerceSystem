@@ -24,17 +24,8 @@ namespace myShop_Web
             builder.Services.AddRazorPages();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IEmailSender, EmailSender>();
-            // Read Stripe secret from environment ONLY (do not load from config files committed to repo)
-            var stripeKey = Environment.GetEnvironmentVariable("STRIPE_SECRET_KEY");
-            if (!string.IsNullOrWhiteSpace(stripeKey))
-            {
-                Stripe.StripeConfiguration.ApiKey = stripeKey;
-            }
-            else
-            {
-                // Optional: log a warning; Stripe features will be disabled if key is not provided.
-                Console.WriteLine("Warning: STRIPE_SECRET_KEY not set. Payments will be unavailable.");
-            }
+            // Stripe integration has been removed
+            // Payment processing is now handled manually
             builder.Services.AddSession();
             builder.Services.AddDistributedMemoryCache();
             var app = builder.Build();

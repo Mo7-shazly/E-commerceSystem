@@ -1,4 +1,4 @@
-﻿using MyShop_DataAccess.Data;
+using MyShop_DataAccess.Data;
 using MyShop_Entities.Models;
 using MyShop_Entities.Repositories;
 using System;
@@ -23,18 +23,12 @@ namespace MyShop_DataAccess.Implementation
             _context.OrderHeaders.Update(orderHeader);
         }
 
-        public void UpdateOrderStatus(int id, string OrderStatus, string PaymentStatus)
+        public void UpdateOrderStatus(int id, string OrderStatus)
         {
             var orderHeaderInDb = _context.OrderHeaders.FirstOrDefault(orderHeader => orderHeader.Id == id);
             if (orderHeaderInDb != null)
             {
                 orderHeaderInDb.OrderStatus = OrderStatus;
-                orderHeaderInDb.PaymentDate = DateTime.Now;
-                if (!string.IsNullOrEmpty(PaymentStatus))
-                {
-                    orderHeaderInDb.PaymentDate = DateTime.Now;
-                    orderHeaderInDb.PaymentIntentId = PaymentStatus;
-                }
             }
         }
     }

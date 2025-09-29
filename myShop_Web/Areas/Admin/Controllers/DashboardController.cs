@@ -21,7 +21,7 @@ namespace myShop_Web.Areas.Admin.Controllers
             ViewBag.TotalUsers = _unitOfWork.ApplicationUser.GetAll().Count();
             ViewBag.TotalOrders = _unitOfWork.OrderHeader.GetAll().Count();
             ViewBag.Products = _unitOfWork.Product.GetAll().Count();
-            ViewBag.ApprovedOrders = _unitOfWork.OrderHeader.GetAll(u => u.OrderStatus == SD.Approved).Count();
+            ViewBag.ApprovedOrders = _unitOfWork.OrderHeader.GetAll(u => u.OrderStatus == SD.Pending).Count();
             return View();
         }
     }

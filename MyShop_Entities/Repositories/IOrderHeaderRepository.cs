@@ -10,6 +10,6 @@ namespace MyShop_Entities.Repositories
     public interface IOrderHeaderRepository: IGenericRepository<OrderHeader>
     {
         void Update(OrderHeader orderHeader);
-        void UpdateOrderStatus(int id, string OrderStatus, string PaymentStatus);
+        void UpdateOrderStatus(int id, string OrderStatus);
     }
 }

@@ -97,38 +97,7 @@
                         </div>
                     </div>
 
-                    <!-- Session ID -->
-                    <div class="row my-1">
-                        <div class="col-3">Session ID</div>
-                        <div class="col-9">
-                            <input asp-for="OrderHeader.SessionId" readonly type="text" class="form-control" />
-                        </div>
-                    </div>
-
-                    <!-- Payment Intent ID -->
-                    <div class="row my-1">
-                        <div class="col-3">Payment Intent ID</div>
-                        <div class="col-9">
-                            <input asp-for="OrderHeader.PaymentIntentId" readonly type="text" class="form-control" />
-                        </div>
-                    </div>
-
-                    <!-- Payment Date -->
-                    <div class="row my-1">
-                        <div class="col-3">Payment Date</div>
-                        <div class="col-9">
-                            <input value="@Model.OrderHeader?.PaymentDate.ToShortDateString()" type="text" class="form-control" />
-                        </div>
-                    </div>
-
-                    <!-- Payment Status -->
-                    <div class="row my-1">
-                        <div class="col-3">Payment Status</div>
-                        <div class="col-9">
-                            <input asp-for="OrderHeader.PaymentStatus" type="text" class="form-control" />
-                            <span class="text-danger"></span>
-                        </div>
-                    </div>
+                    <!-- No payment fields needed as Stripe integration has been removed -->
 
                     <!-- Update Button -->
                     <div class="row my-3">
@@ -178,15 +147,15 @@
                             </div>
                         </div>
                     </div>
-                    @if (Model.OrderHeader.OrderStatus == SD.Approved)
+                    @if (Model.OrderHeader.OrderStatus == SD.Pending)
                         {
                               <input value="Start Process" asp-action="StartProcess" type="submit" class="btn btn-primary" />
                         }
-                    @if (Model.OrderHeader.OrderStatus == SD.Proccessing)
+                    @if (Model.OrderHeader.OrderStatus == SD.Processing)
                     {
                         <input value="Start Shipping" asp-action="StartShipping" onclick="return CheckData()" type="submit" class="btn btn-success" />
                     }
-                    @if (Model.OrderHeader.OrderStatus != SD.Cancelled && Model.OrderHeader.OrderStatus != SD.Refund)
+                    @if (Model.OrderHeader.OrderStatus != SD.Cancelled && Model.OrderHeader.OrderStatus != SD.Shipped)
                     {
                         <input value="Cancel Order" asp-action="CancelOrder" type="submit" class="btn btn-danger" />
                     }

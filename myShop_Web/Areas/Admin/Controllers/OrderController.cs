@@ -5,7 +5,6 @@ using MyShop_Entities.Models;
 using MyShop_Entities.Repositories;
 using MyShop_Entities.ViewModels;
 using MyShop_Utilities;
-using Stripe;
 
 namespace myShop_Web.Areas.Admin.Controllers
 {
@@ -79,7 +78,7 @@ namespace myShop_Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult StartProcess(OrderVM orderVM)
         {
-            _unitOfWork.OrderHeader.UpdateOrderStatus(orderVM.OrderHeader.Id, SD.Proccessing, null);
+            _unitOfWork.OrderHeader.UpdateOrderStatus(orderVM.OrderHeader.Id, SD.Processing);
             _unitOfWork.Complete();
             TempData["Update"] = "Order status has updated successfully!";
             return RedirectToAction(nameof(Details), new { orderid = orderVM.OrderHeader.Id });
@@ -109,21 +108,7 @@ namespace myShop_Web.Areas.Admin.Controllers
         public IActionResult CancelOrder(OrderVM orderVM)
         {
             var orderFromDb = _unitOfWork.OrderHeader.GetFirstOrDefault(u => u.Id == orderVM.OrderHeader.Id, include: "ApplicationUser");
-            if (orderFromDb.PaymentStatus == SD.Approved)
-            {
-                var options = new RefundCreateOptions
-                {
-                    PaymentIntent = orderFromDb.PaymentIntentId,
-                    Reason = "requested_by_customer"
-                };
-                var service = new RefundService();
-                Refund refund = service.Create(options);
-                _unitOfWork.OrderHeader.UpdateOrderStatus(orderFromDb.Id, SD.Cancelled, SD.Refund);
-            }
-            else
-            {
-                _unitOfWork.OrderHeader.UpdateOrderStatus(orderFromDb.Id, SD.Cancelled, SD.Cancelled);
-            }
+            _unitOfWork.OrderHeader.UpdateOrderStatus(orderFromDb.Id, SD.Cancelled);
             TempData["Update"] = "Order has been cancelled successfully!";
             return RedirectToAction(nameof(Details), new { orderid = orderVM.OrderHeader.Id });
         }
